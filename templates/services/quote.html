@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.quote_title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <div class="glass p-4" style="max-width:760px;margin:auto">
+    <h1>{{ labels.quote_title }}</h1>
+    {% if error %}<div class="mb-3">{{ error }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="q-name">{{ labels.name }}</label><input class="form-control" id="q-name" name="name" required></div>
+        <div class="col-md-6"><label class="form-label" for="q-phone">{{ labels.phone }}</label><input class="form-control" id="q-phone" name="phone" required></div>
+        <div class="col-md-6"><label class="form-label" for="q-email">{{ labels.email }}</label><input class="form-control" id="q-email" name="email" type="email"></div>
+        <div class="col-md-6"><label class="form-label" for="q-service">{{ labels.service }}</label><select class="form-select" id="q-service" name="service"><option value="">{{ labels.select_service }}</option>{% for service in services %}<option value="{{ service.id }}" {% if request.GET.service == service.id|stringformat:'s' %}selected{% endif %}>{{ service.title }}</option>{% endfor %}</select></div>
+        <div class="col-12"><label class="form-label" for="q-budget">{{ labels.budget_range }}</label><input class="form-control" id="q-budget" name="budget_range" placeholder="{{ labels.budget_placeholder }}"></div>
+        <div class="col-12"><label class="form-label" for="q-message">{{ labels.project_message }}</label><textarea class="form-control" id="q-message" name="message" rows="5" required></textarea></div>
+      </div>
+      <button class="btn btn-gold mt-3">{{ labels.send_quote_request }}</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

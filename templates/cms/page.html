@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load cms_tags %}
+{% block title %}{{ page.seo_title|default:page.title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block meta_description %}{{ page.seo_description|default:site_settings.default_seo_description }}{% endblock %}
+{% block content %}
+<div class="container-wrap cms-page">
+  {% if page.hero_heading or page.hero_subheading %}
+  <header class="cms-hero glass" {% background_style page %}>
+    {% include "partials/bg_layer.html" with background=page hero=True %}
+    <div class="cms-hero-content"><p class="text-gold">{{ page.title }}</p><h1>{{ page.hero_heading|default:page.title }}</h1><p>{{ page.hero_subheading }}</p>
+      <div class="hero-actions">{% if page.button_one_label and page.button_one_link %}<a class="btn {{ page.button_one_style }}" href="{{ page.button_one_link }}">{{ page.button_one_label }}</a>{% endif %}{% if page.button_two_label and page.button_two_link %}<a class="btn {{ page.button_two_style }}" href="{{ page.button_two_link }}">{{ page.button_two_label }}</a>{% endif %}</div>
+    </div>
+    {% if page.slug == "home" and site_settings.logo_full %}<img class="cms-hero-brand" src="{{ site_settings.logo_full.file.url }}" {% if site_settings.logo_full.srcset %}srcset="{{ site_settings.logo_full.srcset }}"{% endif %} alt="{{ site_settings.brand_name }}" loading="lazy">{% endif %}
+  </header>
+  {% endif %}
+  {% for section in sections %}{% render_cms_section section %}{% endfor %}
+</div>
+{% endblock %}

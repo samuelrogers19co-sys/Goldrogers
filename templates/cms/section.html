@@ -1,0 +1,31 @@
+{% load cms_tags %}
+<section id="{{ section.anchor_id|default:'' }}" class="cms-section section glass {% if section.glass %}is-glass{% endif %} section-type-{{ section.section_type }} padding-top-{{ section.padding_top }} padding-bottom-{{ section.padding_bottom }} text-mode-{{ section.text_mode }}" data-show-on="{{ section.show_on }}" {% background_style section %}>
+  {% include "partials/bg_layer.html" with background=section %}
+  <div class="cms-section-content {% if section.container_width == 'narrow' %}narrow{% elif section.container_width == 'full' %}full-width{% endif %} text-{{ section.alignment }}">
+    {% if section.eyebrow %}<p class="text-gold">{{ section.eyebrow }}</p>{% endif %}
+    {% if section.heading %}<h2>{{ section.heading }}</h2>{% endif %}
+    {% if section.subheading %}<p class="cms-subheading">{{ section.subheading }}</p>{% endif %}
+    {% if section.body %}<div class="cms-rich-text">{{ section.body|clean_html }}</div>{% endif %}
+    {% if section.section_type == "latest_products" %}
+      <div class="product-grid">{% for product in section.cms_products %}{% include "partials/product_card.html" %}{% empty %}<p>{{ labels.no_products }}</p>{% endfor %}</div>
+    {% elif section.section_type == "categories" %}
+      <div class="cms-card-grid">{% for category in section.cms_categories %}<a class="category-card glass" href="{{ category.get_absolute_url }}">{% if category.image_asset %}<img src="{{ category.image_asset.file.url }}" {% if category.image_asset.srcset %}srcset="{{ category.image_asset.srcset }}"{% endif %} alt="{{ category.image_asset.alt_text|default:category.name }}" loading="lazy" width="600" height="600">{% elif category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy" width="600" height="600">{% endif %}<h3>{{ category.name }}</h3></a>{% endfor %}</div>
+    {% elif section.section_type == "services" %}
+      <div class="cms-card-grid">{% for service in section.cms_services %}<article class="service-card glass">{% if service.image_asset %}<img src="{{ service.image_asset.file.url }}" {% if service.image_asset.srcset %}srcset="{{ service.image_asset.srcset }}"{% endif %} alt="{{ service.image_asset.alt_text|default:service.title }}" loading="lazy">{% endif %}<h3>{{ service.title }}</h3><p>{{ service.short_description }}</p><a href="{{ service.get_absolute_url }}">{{ labels.learn_more }}</a></article>{% endfor %}</div>
+    {% elif section.section_type == "faq" %}
+      <div class="cms-faq">{% for faq in section.cms_faqs %}<details class="glass p-3"><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% endfor %}</div>
+    {% elif section.section_type == "testimonials" %}
+      <div class="cms-card-grid">{% for item in section.cms_testimonials %}<blockquote class="glass p-3"><p>{{ item.quote }}</p><footer>{{ item.customer_name }}{% if item.role %} · {{ item.role }}{% endif %}</footer></blockquote>{% endfor %}</div>
+    {% elif section.section_type == "contact" %}
+      <div class="cms-contact"><p>{{ site_settings.address }}</p><p><a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a></p><p><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></p><p>{{ site_settings.opening_hours }}</p></div>
+    {% elif section.section_type == "map" %}
+      {% if site_settings.maps_link %}<a href="{{ site_settings.maps_link }}" target="_blank" rel="noopener">{{ labels.open_map }}</a>{% endif %}
+    {% elif section.section_type == "custom_html" and request.user.is_superuser %}
+      <div class="cms-custom-html">{{ section.custom_html|clean_html }}</div>
+    {% endif %}
+    {% if section.section_type == "card_grid" or section.section_type == "text_image" or section.section_type == "gallery" or section.section_type == "steps" or section.section_type == "trust" or section.section_type == "cta" %}
+      {% if section.section_type == "cta" %}<div class="hero-actions">{% for card in section.cms_cards %}{% include "cms/card.html" %}{% endfor %}</div>
+      {% else %}<div class="cms-card-grid columns-{{ section.columns }}">{% for card in section.cms_cards %}{% include "cms/card.html" %}{% endfor %}</div>{% endif %}
+    {% endif %}
+  </div>
+</section>

@@ -1,0 +1,36 @@
+{% load static cms_tags %}
+<aside class="gr-sidebar" id="gr-sidebar" aria-label="{{ labels.main_menu }}" {% if active_theme %}{% background_style active_theme %}{% include "partials/bg_layer.html" with background=active_theme %}{% endif %}>
+  <button class="sidebar-toggle" type="button" aria-label="{{ labels.expand_sidebar }}" aria-expanded="true" title="{{ labels.toggle_sidebar }}"><span>‹</span></button>
+  <div class="sidebar-header">
+    <a href="{% url 'core:home' %}" class="sidebar-brand">
+      {% if site_settings.logo_monogram %}<img class="brand-mark" src="{{ site_settings.logo_monogram.file.url }}" alt="{{ site_settings.brand_name }}" width="52" height="52">{% else %}<img class="brand-mark" src="{% static 'img/logo.jpg' %}" alt="{{ site_settings.brand_name }}" width="52" height="52">{% endif %}
+      <span class="brand-copy"><strong>{{ site_settings.brand_name }}</strong><small>{{ site_settings.tagline }}</small></span>
+    </a>
+  </div>
+  <form class="sidebar-search" action="{% url 'shop:list' %}" method="get">
+    <span aria-hidden="true">⌕</span><input name="q" type="search" placeholder="{{ labels.search_gadgets }}" aria-label="{{ labels.search_gadgets }}"><kbd>Ctrl K</kbd>
+  </form>
+  <nav class="sidebar-nav" aria-label="{{ labels.main_menu }}">
+    {% for group in cms_sidebar_groups %}
+      {% if group.label %}<span class="nav-label">{{ group.label }}</span>{% endif %}
+      {% for item in group.items %}
+        {% if item.is_shop %}
+          <div class="shop-nav-entry">
+            <a class="shop-link {% if request.path == item.url %}active{% endif %}" href="{{ item.url }}" data-tip="{{ item.label }}" aria-label="{{ item.label }}" title="{{ item.label }}"><i class="{{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span></a>
+            <button class="shop-toggle" type="button" aria-expanded="false" aria-label="{{ labels.show_shop_categories }}" title="{{ labels.show_shop_categories }}" data-label-open="{{ labels.show_shop_categories }}" data-label-close="{{ labels.hide_shop_categories }}"><b>›</b></button>
+          </div>
+          <div class="shop-submenu">{% for child in item.children %}<a href="{{ child.url }}"><span class="tree-dot"></span>{{ child.label }}</a>{% endfor %}</div>
+        {% else %}
+          <a class="{% if request.path == item.url %}active{% endif %}" href="{{ item.url }}" data-tip="{{ item.label }}" aria-label="{{ item.label }}" title="{{ item.label }}" {% if item.new_tab %}target="_blank" rel="noopener"{% endif %}><i class="{{ item.icon }}" aria-hidden="true"></i><span>{{ item.label }}</span>{% if item.badge == "cart" and cart_count %}<b class="nav-count">{{ cart_count }}</b>{% elif item.badge == "dot" %}<b class="nav-dot" aria-label="{{ labels.notification }}"></b>{% elif item.badge == "text" and item.badge_text %}<b class="nav-count">{{ item.badge_text }}</b>{% endif %}</a>
+        {% endif %}
+      {% endfor %}
+      {% if not forloop.last %}<span class="nav-divider"></span>{% endif %}
+    {% endfor %}
+  </nav>
+  <div class="sidebar-footer">
+    <button class="theme-row" type="button" aria-label="{{ labels.toggle_theme }}" data-tip="{{ labels.night_mode }}" title="{{ labels.night_mode }}"><span>{{ labels.night_mode }}</span><span class="theme-switch" aria-hidden="true"></span></button>
+    <div class="account-card"><span class="avatar">{% if site_settings.logo_monogram %}<img src="{{ site_settings.logo_monogram.file.url }}" alt="" width="40" height="40">{% else %}{{ site_settings.brand_name|slice:":2"|upper }}{% endif %}<i></i></span><span class="account-copy"><strong>{{ site_settings.brand_name }}</strong><small>{{ labels.order_on_whatsapp }}</small></span><button class="account-menu-toggle" aria-label="{{ labels.account_options }}" aria-expanded="false">⌃</button></div>
+    <div class="account-popup"><a href="tel:{{ site_settings.phone }}">{{ labels.call }}</a><a href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" rel="noopener">{{ labels.whatsapp }}</a><a href="mailto:{{ site_settings.email }}">{{ labels.email }}</a></div>
+  </div>
+</aside>
+<div class="drawer-backdrop" hidden></div>

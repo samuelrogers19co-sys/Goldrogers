@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.server_error }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap"><div class="glass empty-state"><h1>{{ labels.server_error }}</h1><p>{{ labels.server_error_help }}</p><a class="btn btn-gold" href="https://wa.me/{{ site_settings.whatsapp_number }}" target="_blank" rel="noopener">{{ labels.whatsapp_gold_rogers }}</a></div></div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.brand_name }} | {{ labels.faq_title }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <h1>{{ labels.faq_title }}</h1>
+  <div class="d-grid gap-3 mt-4">
+    {% for item in faqs %}<details class="glass p-3"><summary><strong>{{ item.question }}</strong></summary><p class="mt-2">{{ item.answer }}</p></details>{% empty %}<p>{{ labels.faq_empty }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

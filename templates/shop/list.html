@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.shop_title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <header class="section-head"><div><p class="text-gold">{{ labels.shop_eyebrow }}</p><h1>{{ labels.shop_heading }}</h1></div></header>
+  <div class="shop-layout">
+    <aside class="filters glass">
+      <form method="get">
+        <label class="form-label">{{ labels.search }}</label><input class="form-control" name="q" value="{{ request.GET.q }}" placeholder="{{ labels.search_placeholder }}">
+        <label class="form-label mt-3">{{ labels.category }}</label><select class="form-select" name="category"><option value="">{{ labels.all_categories }}</option>{% for category in categories %}<option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+        <label class="form-label mt-3">{{ labels.sort }}</label><select class="form-select" name="sort"><option value="">{{ labels.newest }}</option><option value="price_asc" {% if request.GET.sort == "price_asc" %}selected{% endif %}>{{ labels.price_low_high }}</option><option value="price_desc" {% if request.GET.sort == "price_desc" %}selected{% endif %}>{{ labels.price_high_low }}</option></select>
+        <div class="row g-2 mt-2"><div class="col"><input class="form-control" name="min_price" type="number" placeholder="{{ labels.minimum_price }}" value="{{ request.GET.min_price }}" aria-label="{{ labels.minimum_price }}"></div><div class="col"><input class="form-control" name="max_price" type="number" placeholder="{{ labels.maximum_price }}" value="{{ request.GET.max_price }}" aria-label="{{ labels.maximum_price }}"></div></div>
+        <label class="d-block mt-3"><input type="checkbox" name="stock" value="1" {% if request.GET.stock %}checked{% endif %}> {{ labels.in_stock_only }}</label>
+        <button class="btn btn-gold w-100 mt-3">{{ labels.apply_filters }}</button>
+      </form>
+    </aside>
+    <div>
+      <div class="product-grid">{% for product in page.object_list %}{% include "partials/product_card.html" %}{% empty %}<p class="glass empty-state">{{ labels.no_matching_products }}</p>{% endfor %}</div>
+      {% if page.paginator.num_pages > 1 %}<nav class="mt-4 d-flex gap-2" aria-label="{{ labels.pagination }}">{% if page.has_previous %}<a class="btn btn-glass" href="?page={{ page.previous_page_number }}">{{ labels.previous }}</a>{% endif %}<span class="btn btn-glass">{{ labels.page_of }} {{ page.number }} {{ labels.of }} {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a class="btn btn-glass" href="?page={{ page.next_page_number }}">{{ labels.next }}</a>{% endif %}</nav>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

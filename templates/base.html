@@ -1,0 +1,50 @@
+{% load static cms_tags cms_render %}
+<!doctype html>
+<html lang="en-gb" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_settings.default_seo_title }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ site_settings.default_seo_description }}{% endblock %}">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <meta property="og:title" content="{% block og_title %}{{ site_settings.default_seo_title }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ site_settings.default_seo_description }}{% endblock %}">
+  <meta property="og:image" content="{% if site_settings.default_share_image %}{{ site_settings.default_share_image.file.url }}{% else %}{% static 'img/logo.jpg' %}{% endif %}">
+  <link rel="icon" href="{% if site_settings.favicon %}{{ site_settings.favicon.file.url }}{% else %}{% static 'img/logo.jpg' %}{% endif %}">
+  <style id="theme-vars" nonce="{{ request.csp_nonce }}">{{ theme_css }}</style>
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}?v=dropdown-contrast-1">
+  <link rel="stylesheet" href="{% static 'css/sidebar.css' %}?v=nav-density-1">
+</head>
+<body {% background_style site_settings %}>
+  <a class="skip-link" href="#main-content">{{ labels.skip_to_content }}</a>
+  <div class="site-background" {% background_style site_settings %}>{% include "partials/bg_layer.html" with background=site_settings %}</div>
+  {% if announcement_active %}<div class="announcement-bar" style="--announcement-bg:{{ announcement_bg }};--announcement-text:{{ announcement_text_color }}"><a href="{{ site_settings.announcement_link|default:'#' }}">{{ site_settings.announcement_text }}</a></div>{% endif %}
+  <div class="background-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+  {% include "partials/sidebar.html" %}
+  <header class="mobile-topbar d-lg-none">
+    <a href="{% url 'core:home' %}" class="mobile-brand">{% if site_settings.logo_monogram %}<img src="{{ site_settings.logo_monogram.file.url }}" alt="" width="42" height="42">{% else %}<img src="{% static 'img/logo.jpg' %}" alt="" width="42" height="42">{% endif %}<strong>{{ site_settings.brand_name }}</strong></a>
+    <div class="mobile-actions">
+      <a href="{% url 'shop:list' %}" aria-label="{{ labels.search }}">⌕</a>
+      <a href="{% url 'cart:detail' %}" aria-label="{{ labels.cart }}">🛒{% if cart_count %}<b>{{ cart_count }}</b>{% endif %}</a>
+      <button class="mobile-menu" type="button" aria-label="{{ labels.open_navigation }}" aria-expanded="false">☰</button>
+    </div>
+  </header>
+  <main id="main-content" class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div>{% if site_settings.logo_full %}<img src="{{ site_settings.logo_full.file.url }}" alt="{{ site_settings.brand_name }}" width="84" height="84">{% else %}<img src="{% static 'img/logo.jpg' %}" alt="{{ site_settings.brand_name }}" width="84" height="84">{% endif %}<p>{{ site_settings.footer_text }}</p></div>
+    <div><strong>{{ site_settings.brand_name }}</strong><p>{{ site_settings.address }}<br>{{ site_settings.opening_hours }}</p></div>
+    <div><strong>{{ labels.contact }}</strong><p><a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a><br><a href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|urlencode }}" target="_blank" rel="noopener">{{ site_settings.phone }}</a></p>
+      <nav aria-label="{{ labels.footer_navigation }}">{% for item in cms_menus.footer %}<a href="{{ item|menu_url:site_settings.whatsapp_number }}">{{ item.label }}</a>{% endfor %}</nav>
+      <small>{{ site_settings.copyright_text }}</small>
+    </div>
+  </footer>
+  <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'js/sidebar.js' %}"></script>
+  <script src="{% static 'js/backgrounds.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

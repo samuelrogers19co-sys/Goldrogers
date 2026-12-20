@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.page_not_found }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap"><div class="glass empty-state"><h1>404 — {{ labels.page_not_found }}</h1><p>{{ labels.page_not_found_help }}</p><a class="btn btn-gold" href="{% url 'core:home' %}">{{ labels.back_home }}</a></div></div>
+{% endblock %}

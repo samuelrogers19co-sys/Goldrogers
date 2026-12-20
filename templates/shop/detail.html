@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} | {{ site_settings.brand_name }}{% endblock %}
+{% block meta_description %}{{ product.short_spec|default:product.description|truncatechars:155 }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <nav aria-label="{{ labels.breadcrumb }}" class="mb-3">
+    <a href="{% url 'shop:list' %}">{{ labels.shop }}</a> / {{ product.category.name }} / {{ product.name }}
+  </nav>
+  <div class="detail-grid">
+    <div class="product-gallery">
+      {% if product.image %}
+        <img class="detail-image" src="{{ product.image.url }}" alt="{{ product.name }}" width="800" height="800">
+      {% elif product.image_asset %}
+        <img class="detail-image" src="{{ product.image_asset.file.url }}" {% if product.image_asset.srcset %}srcset="{{ product.image_asset.srcset }}"{% endif %} alt="{{ product.image_asset.alt_text|default:product.name }}" width="800" height="800">
+      {% endif %}
+      {% for image in product.images.all %}
+        <img src="{{ image.image.url }}" alt="{{ image.alt|default:product.name }}" class="detail-image mt-2" loading="lazy" width="800" height="800">
+      {% endfor %}
+      {% if product.demo_video_embed_url %}
+        <div class="demo-video-wrap mt-3">
+          <iframe src="{{ product.demo_video_embed_url }}" title="{{ product.name }} — {{ labels.demo_video }}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      {% endif %}
+    </div>
+    <div>
+      <p class="text-gold">{{ product.category.name }}</p>
+      <h1>{{ product.name }}</h1>
+      <span class="product-detail-badge">
+        {% if product.is_partner_listing %}{{ labels.partner_link }}
+        {% elif product.promotion_badge %}{{ product.get_promotion_badge_display }}
+        {% elif product.listing_type == "digital_free" %}{{ labels.free_download }}
+        {% elif product.is_digital %}{{ labels.digital_product }}
+        {% elif product.listing_type == "linked_download" %}{{ labels.linked_download }}
+        {% else %}{{ labels.gadget }}{% endif %}
+      </span>
+      <p class="spec">{{ product.short_spec }}</p>
+      {% if product.listing_type == "digital_free" %}
+        <p class="price mb-2">{{ labels.free }}</p>
+      {% elif product.is_external and not product.price %}
+        <p class="price mb-2">{{ labels.partner_price }}</p>
+      {% else %}
+        <div class="price mb-2">{{ site_settings.currency_symbol }} {{ product.price|floatformat:"0" }}{% if product.old_price %} <span class="old-price">{{ site_settings.currency_symbol }} {{ product.old_price|floatformat:"0" }}</span>{% endif %}</div>
+      {% endif %}
+
+      {% if product.is_external %}
+        <a class="btn btn-gold w-100 mb-2" href="{{ product.external_url }}" target="_blank" rel="{% if product.is_partner_listing %}sponsored nofollow noopener{% else %}nofollow noopener{% endif %}">{{ product.button_text }}</a>
+        {% if product.listing_type == "affiliate_item" %}<small class="affiliate-disclosure">{{ product.affiliate_disclosure }}</small>{% endif %}
+      {% elif product.is_digital %}
+        <form method="post" action="{% url 'cart:add' product.id %}" class="d-flex gap-2 mb-3">
+          {% csrf_token %}<input type="hidden" name="quantity" value="1">
+          <button class="btn btn-gold w-100">{{ labels.add_to_cart }}</button>
+        </form>
+      {% else %}
+        <p class="stock {% if product.in_stock %}in{% else %}out{% endif %}">{% if product.in_stock %}{{ labels.in_stock }}{% else %}{{ labels.out_of_stock }}{% endif %}</p>
+        <form method="post" action="{% url 'cart:add' product.id %}" class="d-flex gap-2 mb-3">
+          {% csrf_token %}<input class="form-control qty-input" name="quantity" type="number" min="1" max="{{ product.stock|default:99 }}" value="1" aria-label="{{ labels.quantity }}">
+          <button class="btn btn-gold" {% if not product.in_stock %}disabled{% endif %}>{{ labels.add_to_cart }}</button>
+        </form>
+        <a class="btn btn-glass w-100" href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|add:', '|add:product.name|add:' '|add:request.build_absolute_uri|urlencode }}" target="_blank" rel="noopener">{{ labels.order_whatsapp }}</a>
+      {% endif %}
+
+      {% if product.is_digital %}
+        {% if product.what_is_included %}<h2 class="h4 mt-4">{{ labels.included_in_download }}</h2><p>{{ product.what_is_included|linebreaksbr }}</p>{% endif %}
+        <dl class="digital-details">
+          {% if product.file_formats %}<dt>{{ labels.file_formats }}</dt><dd>{{ product.file_formats }}</dd>{% endif %}
+          {% if product.compatibility %}<dt>{{ labels.compatibility }}</dt><dd>{{ product.compatibility }}</dd>{% endif %}
+          {% if product.platforms %}<dt>{{ labels.platform }}</dt><dd>{{ product.platform_labels|join:", " }}</dd>{% endif %}
+          {% if product.version %}<dt>{{ labels.version }}</dt><dd>{{ product.version }}</dd>{% endif %}
+          {% if product.file_size %}<dt>{{ labels.file_size }}</dt><dd>{{ product.file_size }}</dd>{% endif %}
+          {% if product.last_updated %}<dt>{{ labels.last_updated }}</dt><dd>{{ product.last_updated|date:"F j, Y" }}</dd>{% endif %}
+          {% if product.license_type %}<dt>{{ labels.license }}</dt><dd>{{ product.get_license_type_display }}</dd>{% endif %}
+        </dl>
+        {% if product.refund_policy_url %}<p><a href="{{ product.refund_policy_url }}">{{ labels.refund_policy }}</a></p>{% endif %}
+        <p><a href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ labels.support_whatsapp|urlencode }}%20{{ product.name|urlencode }}" target="_blank" rel="noopener">{{ labels.support_whatsapp }}</a></p>
+      {% endif %}
+
+      {% if product.description %}
+        <h2 class="mt-4 h4">{{ labels.description }}</h2>
+        <p>{{ product.description|linebreaksbr }}</p>
+      {% endif %}
+      {% if product.specs %}
+        <h2 class="h4 mt-4">{{ labels.specifications }}</h2>
+        <table class="table text-light"><tbody>{% for key,value in product.specs.items %}<tr><th>{{ key }}</th><td>{{ value }}</td></tr>{% endfor %}</tbody></table>
+      {% endif %}
+      {% if not product.is_digital and product.listing_type == "physical" %}<p><strong>{{ labels.warranty }}:</strong> {{ product.warranty }}</p>{% endif %}
+    </div>
+  </div>
+  <section class="section">
+    <h2>{{ labels.related_products }}</h2>
+    <div class="product-grid">
+      {% for item in related %}{% include "partials/product_card.html" with product=item %}{% empty %}<p>{{ labels.no_products }}</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

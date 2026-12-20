@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{% if has_digital %}{{ labels.digital_checkout_title }}{% else %}{{ labels.checkout_title }}{% endif %} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <h1>{% if has_digital %}{{ labels.digital_checkout_title }}{% else %}{{ labels.checkout_title }}{% endif %}</h1>
+  {% if error %}<div class="glass p-3 mb-3" role="alert">{{ error }}</div>{% endif %}
+  {% if digital_file_missing %}<div class="glass p-3 mb-3" role="alert">{{ labels.digital_file_unavailable }}</div>{% endif %}
+  {% if has_paid_digital and not payment_instructions %}<div class="glass p-3 mb-3" role="alert">{{ labels.digital_payment_unavailable }}</div>{% endif %}
+  <div class="checkout-grid">
+    <form class="glass p-4" method="post">
+      {% csrf_token %}
+      <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="full_name">{{ labels.full_name }}</label><input class="form-control" id="full_name" name="full_name" required></div>
+        <div class="col-md-6"><label class="form-label" for="phone">{{ labels.phone }}{% if requires_delivery %} *{% endif %}</label><input class="form-control" id="phone" name="phone" {% if requires_delivery %}required{% endif %} placeholder="{{ labels.phone_placeholder }}"></div>
+        <div class="col-md-6"><label class="form-label" for="email">{% if has_digital %}{{ labels.email }} *{% else %}{{ labels.email_optional }}{% endif %}</label><input class="form-control" id="email" name="email" type="email" {% if has_digital %}required{% endif %}></div>
+        {% if requires_delivery %}
+          <div class="col-md-6"><label class="form-label" for="delivery_area">{{ labels.delivery_area }}</label><select class="form-select" id="delivery_area" name="delivery_area" required><option value="">{{ labels.choose_area }}</option>{% for area in areas %}<option value="{{ area.id }}">{{ area.name }}</option>{% endfor %}</select></div>
+          <div class="col-12"><label class="form-label" for="address">{{ labels.address_landmark }}</label><textarea class="form-control" id="address" name="address" rows="2"></textarea></div>
+          <div class="col-md-6"><label class="form-label" for="preferred_date">{{ labels.preferred_date }}</label><input class="form-control" id="preferred_date" name="preferred_date" type="date"></div>
+          <div class="col-md-6"><label class="form-label" for="preferred_time">{{ labels.preferred_time }}</label><input class="form-control" id="preferred_time" name="preferred_time" type="time"></div>
+        {% endif %}
+        {% if has_paid_digital %}
+          <div class="col-12">
+            <p class="mb-1"><strong>{{ labels.digital_payment_instructions }}</strong></p>
+            <p class="mb-2">{{ payment_instructions }}</p>
+            <label class="form-label" for="payment_reference">{{ labels.mpesa_reference }}</label>
+            <input class="form-control" id="payment_reference" name="payment_reference" maxlength="80" required>
+            <small class="form-text">{{ labels.digital_payment_review }}</small>
+          </div>
+        {% endif %}
+        {% if requires_delivery %}
+          <div class="col-12"><label><input type="checkbox" name="payment_confirmed" required> {{ labels.payment_confirmation }}</label></div>
+        {% endif %}
+        <div class="col-12"><label class="form-label" for="notes">{{ labels.notes }}</label><textarea class="form-control" id="notes" name="notes" rows="3"></textarea></div>
+      </div>
+      <button class="btn btn-gold mt-4" {% if digital_file_missing or has_paid_digital and not payment_instructions %}disabled{% endif %}>{% if has_digital %}{{ labels.submit_digital_order }}{% else %}{{ labels.submit_delivery_request }}{% endif %}</button>
+    </form>
+    <aside class="order-summary glass">
+      <h2 class="h4">{{ labels.order_summary }}</h2>
+      {% for product,quantity in items %}<div class="d-flex justify-content-between border-bottom border-secondary py-2"><span>{{ quantity }} × {{ product.name }}</span><strong>{{ site_settings.currency_symbol }} {{ product.price|floatformat:"0" }}</strong></div>{% endfor %}
+      <div class="d-flex justify-content-between mt-3"><strong>{{ labels.subtotal }}</strong><strong>{{ site_settings.currency_symbol }} {{ subtotal|floatformat:"0" }}</strong></div>
+      {% if requires_delivery %}<p class="text-muted mt-3">{{ labels.delivery_fee_to_confirm }}</p>{% endif %}
+      {% if has_digital and not has_paid_digital %}<p class="text-muted mt-3">{{ labels.free_download_email_sent }}</p>{% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

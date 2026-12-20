@@ -1,0 +1,39 @@
+{% load cms_tags %}
+<article class="product-card" {% background_style product %}>
+  {% include "partials/bg_layer.html" with background=product %}
+  <span class="product-badge">
+    {% if product.is_partner_listing %}{{ labels.partner_link }}
+    {% elif product.promotion_badge %}{{ product.get_promotion_badge_display }}
+    {% elif product.listing_type == "digital_free" %}{{ labels.free_download }}
+    {% elif product.is_digital %}{{ labels.digital_product }}
+    {% elif product.listing_type == "linked_download" %}{{ labels.linked_download }}
+    {% else %}{{ labels.gadget }}{% endif %}
+  </span>
+  <a class="image-wrap" href="{{ product.get_absolute_url }}">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="600" height="600">
+    {% elif product.image_asset %}<img src="{{ product.image_asset.file.url }}" {% if product.image_asset.srcset %}srcset="{{ product.image_asset.srcset }}"{% endif %} alt="{{ product.image_asset.alt_text|default:product.name }}" loading="lazy" width="600" height="600">
+    {% else %}<div class="product-placeholder" aria-label="{{ product.name }}">{{ labels.gadget }}</div>{% endif %}
+  </a>
+  <div class="product-info">
+    <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
+    {% if product.short_spec %}<p class="spec">{{ product.short_spec }}</p>{% endif %}
+    {% if product.listing_type == "digital_free" %}
+      <div><span class="price">{{ labels.free }}</span></div>
+    {% elif product.is_external and not product.price %}
+      <div><span class="price">{{ labels.partner_price }}</span></div>
+    {% else %}
+      <div><span class="price">{{ site_settings.currency_symbol }} {{ product.price|floatformat:"0" }}</span>{% if product.old_price %}<span class="old-price ms-2">{{ site_settings.currency_symbol }} {{ product.old_price|floatformat:"0" }}</span>{% endif %}
+      {% if product.discount_percent %}<span class="discount ms-2">-{{ product.discount_percent }}%</span>{% endif %}</div>
+    {% endif %}
+    {% if product.listing_type == "physical" %}<p class="stock {% if product.in_stock %}in{% else %}out{% endif %}">{% if product.in_stock %}{{ labels.in_stock }}{% else %}{{ labels.out_of_stock }}{% endif %}</p>{% endif %}
+    <div class="product-actions">
+      {% if product.is_external %}
+        <a class="btn btn-gold" href="{{ product.external_url }}" target="_blank" rel="{% if product.is_partner_listing %}sponsored nofollow noopener{% else %}nofollow noopener{% endif %}" aria-label="{{ product.button_text }}: {{ product.name }}">{{ product.button_text }}</a>
+      {% else %}
+        <form method="post" action="{% url 'cart:add' product.id %}">{% csrf_token %}<input type="hidden" name="quantity" value="1"><button class="btn btn-gold" {% if product.listing_type == "physical" and not product.in_stock %}disabled{% endif %}>{{ labels.add_to_cart }}</button></form>
+        {% if product.listing_type == "physical" %}<a class="btn btn-glass" style="white-space:nowrap" href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|add:', '|add:product.name|urlencode }}" target="_blank" rel="noopener" aria-label="{{ labels.order_whatsapp }}: {{ product.name }}">{{ labels.whatsapp_short }}</a>{% endif %}
+      {% endif %}
+    </div>
+    {% if product.listing_type == "affiliate_item" %}<small class="affiliate-disclosure">{{ product.affiliate_disclosure }}</small>{% endif %}
+  </div>
+</article>

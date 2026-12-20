@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.request_received }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <div class="glass empty-state">
+    <p class="text-gold">{{ labels.request_received }}</p>
+    <h1>{{ order.reference }}</h1>
+    {% if order.payment_status == "pending" %}
+      <p>{{ labels.digital_payment_pending }}</p>
+    {% elif order.payment_status == "rejected" %}
+      <p>{{ labels.digital_payment_rejected }}</p>
+    {% elif order.has_digital_items %}
+      <p>{{ labels.free_download_email_sent }}</p>
+    {% else %}
+      <p>{{ labels.delivery_request_received }}</p>
+    {% endif %}
+    <h2 class="h4 mt-4">{{ labels.order_summary }}</h2>
+    {% for item in order.items.all %}<p>{{ item.quantity }} × {{ item.product_name }} — {{ site_settings.currency_symbol }} {{ item.line_total|floatformat:"0" }}</p>{% endfor %}
+    <p><strong>{{ labels.subtotal }}: {{ site_settings.currency_symbol }} {{ order.subtotal|floatformat:"0" }}</strong></p>
+    {% if order.has_physical_items %}<p>{{ labels.delivery_fee_to_confirm }}</p>{% endif %}
+    {% if order.has_physical_items or order.payment_status == "rejected" %}
+      <a class="btn btn-gold" href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|add:' '|add:order.reference|urlencode }}" target="_blank" rel="noopener">{{ labels.confirm_on_whatsapp }}</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

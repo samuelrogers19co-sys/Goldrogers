@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.default_seo_title }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <p class="text-gold">{{ site_settings.address }}</p>
+        <h1>{{ site_settings.brand_name }}</h1>
+        <p>{{ site_settings.tagline }}</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="{% url 'shop:list' %}">{{ labels.shop_gadgets }}</a>
+          <a class="btn btn-glass" href="{% url 'services:quote' %}">{{ labels.get_quote }}</a>
+        </div>
+      </div>
+      {% if site_settings.logo_full %}
+      <div class="glass" style="padding:16px;text-align:center"><img src="{{ site_settings.logo_full.file.url }}" alt="{{ site_settings.brand_name }}" style="width:min(330px,100%);aspect-ratio:1;object-fit:cover;border-radius:14px"></div>
+      {% endif %}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>{{ labels.featured_categories }}</h2></div>
+    <div class="category-grid">
+      {% for category in categories %}<a class="category-card glass" href="{{ category.get_absolute_url }}">{% if category.image_asset %}<img src="{{ category.image_asset.file.url }}" alt="{{ category.image_asset.alt_text|default:category.name }}" loading="lazy">{% elif category.image %}<img src="{{ category.image.url }}" alt="{{ category.name }}" loading="lazy">{% endif %}<h3>{{ category.name }}</h3></a>{% empty %}<p>{{ labels.no_categories }}</p>{% endfor %}
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>{{ labels.latest_gadgets }}</h2><a href="{% url 'shop:list' %}">{{ labels.view_shop }}</a></div>
+    <div class="product-grid">{% for product in latest_products %}{% include "partials/product_card.html" %}{% empty %}<p>{{ labels.no_products }}</p>{% endfor %}</div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>{{ labels.services }}</h2></div>
+    <div class="service-grid">{% for service in services %}<article class="service-card glass"><h3>{{ service.title }}</h3><p>{{ service.short_description }}</p><a href="{{ service.get_absolute_url }}">{{ labels.learn_more }}</a></article>{% empty %}<p>{{ labels.no_services }}</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

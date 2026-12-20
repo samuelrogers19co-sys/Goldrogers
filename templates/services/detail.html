@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load cms_tags %}
+{% block title %}{{ service.title }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <article class="glass p-4" {% background_style service %}>
+    {% include "partials/bg_layer.html" with background=service %}
+    <p class="text-gold">{{ labels.digital_service }}</p>
+    <h1>{{ service.title }}</h1>
+    <p>{{ service.long_description|default:service.short_description }}</p>
+    {% if service.who_its_for %}<h2 class="h4 mt-4">{{ labels.who_its_for }}</h2><p>{{ service.who_its_for }}</p>{% endif %}
+    {% if service.deliverables %}<h2 class="h4 mt-4">{{ labels.deliverables }}</h2><p>{{ service.deliverables|linebreaks }}</p>{% endif %}
+    {% if service.packages.exists %}<h2 class="mt-4">{{ labels.packages }}</h2><div class="category-grid">{% for package in service.packages.all %}<article class="glass p-3"><h3 class="h5">{{ package.name }}</h3>{% if package.price %}<p class="price">{{ site_settings.currency_symbol }} {{ package.price|floatformat:"0" }}</p>{% else %}<p>{{ labels.request_quote_package }}</p>{% endif %}<p>{{ package.features|linebreaks }}</p></article>{% endfor %}</div>{% endif %}
+    <a class="btn btn-gold mt-3" href="{% url 'services:quote' %}?service={{ service.id }}">{{ labels.request_quote }}</a>
+  </article>
+</div>
+{% endblock %}

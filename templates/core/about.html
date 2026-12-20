@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.brand_name }} | {{ labels.about }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <article class="glass p-4">
+    <p class="text-gold">{{ labels.about_us }}</p>
+    <h1>{{ site_settings.brand_name }}</h1>
+    <p>{{ site_settings.tagline }}</p>
+    <h2 class="h4 mt-4">{{ labels.our_location }}</h2>
+    <p>{{ site_settings.address }}</p>
+    <p>{{ site_settings.opening_hours }}</p>
+  </article>
+</div>
+{% endblock %}

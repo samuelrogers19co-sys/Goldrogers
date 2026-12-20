@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.quote_received }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <div class="glass empty-state">
+    <h1>{{ labels.quote_received }}</h1>
+    <p>{{ labels.quote_thanks }}, {{ quote.name }}. {{ labels.quote_contact }} {{ quote.phone }}.</p>
+    <a class="btn btn-gold" href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|urlencode }}" target="_blank" rel="noopener">{{ labels.confirm_on_whatsapp }}</a>
+  </div>
+</div>
+{% endblock %}

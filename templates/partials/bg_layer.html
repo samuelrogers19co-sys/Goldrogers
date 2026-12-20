@@ -1,0 +1,11 @@
+{% if background.bg_type == "image" and background.bg_image %}
+  <picture class="bg-layer">
+    {% if background.bg_image_mobile %}<source media="(max-width: 700px)" srcset="{{ background.bg_image_mobile.file.url }}">{% endif %}
+    <img src="{{ background.bg_image.file.url }}" {% if background.bg_image.srcset %}srcset="{{ background.bg_image.srcset }}"{% endif %} alt="" loading="lazy" aria-hidden="true">
+  </picture>
+{% elif background.bg_type == "video" and background.bg_video %}
+  <div class="bg-layer bg-video-layer" data-hero-video="{% if hero %}true{% else %}false{% endif %}" data-video-mobile="{% if background.video_on_mobile %}true{% else %}false{% endif %}" data-video-src="{{ background.bg_video.file.url }}">
+    {% if background.bg_video.poster %}<img class="bg-video-poster" src="{{ background.bg_video.poster.file.url }}" {% if background.bg_video.poster.srcset %}srcset="{{ background.bg_video.poster.srcset }}"{% endif %} alt="" loading="lazy" aria-hidden="true">{% endif %}
+    <video muted loop playsinline preload="none" {% if background.bg_video.poster %}poster="{{ background.bg_video.poster.file.url }}"{% endif %} aria-hidden="true"></video>
+  </div>
+{% endif %}

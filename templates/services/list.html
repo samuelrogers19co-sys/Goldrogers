@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.brand_name }} | {{ labels.services }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <header class="section-head"><div><p class="text-gold">{{ labels.services_eyebrow }}</p><h1>{{ labels.services_title }}</h1></div><a class="btn btn-gold" href="{% url 'services:quote' %}">{{ labels.request_quote }}</a></header>
+  <div class="service-grid">
+    {% for service in services %}
+    <article class="service-card glass">
+      {% if service.image_asset %}<img src="{{ service.image_asset.file.url }}" alt="{{ service.image_asset.alt_text|default:service.title }}" width="600" height="360" loading="lazy">{% elif service.image %}<img src="{{ service.image.url }}" alt="{{ service.title }}" width="600" height="360" loading="lazy">{% endif %}
+      <h2 class="h4 mt-3">{{ service.title }}</h2><p>{{ service.short_description }}</p><a href="{{ service.get_absolute_url }}">{{ labels.view_service }}</a>
+    </article>
+    {% empty %}<p>{{ labels.services_empty }}</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

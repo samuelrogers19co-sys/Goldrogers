@@ -1,0 +1,10 @@
+.env
+*.py[cod]
+__pycache__/
+.pytest_cache/
+db.sqlite3
+media/*
+private-downloads/
+staticfiles/
+.venv/
+venv/

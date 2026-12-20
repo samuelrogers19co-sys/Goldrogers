@@ -1,0 +1,20 @@
+@media (min-width: 1281px) {
+  #page > .group.relative.z-60 {
+    flex: 0 0 288px;
+    width: 288px;
+  }
+
+  #page > .group.relative.z-60 > .fixed {
+    position: relative !important;
+    width: 288px !important;
+  }
+
+  #nav-sidebar {
+    width: 288px !important;
+  }
+
+  #page > .group.relative.z-60:has(> .fixed[style*="display: none"]) {
+    flex-basis: 0;
+    width: 0;
+  }
+}

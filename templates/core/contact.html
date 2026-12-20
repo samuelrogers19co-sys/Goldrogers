@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ site_settings.brand_name }} | {{ labels.contact }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <div class="detail-grid">
+    <article class="glass p-4">
+      <p class="text-gold">{{ labels.contact }}</p>
+      <h1>{{ labels.contact_intro }}</h1>
+      <p><strong>{{ labels.address }}:</strong> {{ site_settings.address }}</p>
+      <p><strong>{{ labels.phone }}:</strong> <a href="tel:{{ site_settings.phone }}">{{ site_settings.phone }}</a></p>
+      <p><strong>{{ labels.email }}:</strong> <a href="mailto:{{ site_settings.email }}">{{ site_settings.email }}</a></p>
+      <p><strong>{{ labels.opening }}:</strong> {{ site_settings.opening_hours }}</p>
+      <a class="btn btn-gold" href="https://wa.me/{{ site_settings.whatsapp_number }}?text={{ site_settings.whatsapp_default_message|urlencode }}" target="_blank" rel="noopener">{{ labels.whatsapp_us }}</a>
+    </article>
+    {% if site_settings.maps_link %}<div class="glass p-2"><iframe title="{{ labels.map_title }}" src="{{ site_settings.maps_link }}" width="100%" height="420" style="border:0;border-radius:12px" loading="lazy"></iframe></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

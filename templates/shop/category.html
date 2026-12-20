@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% load cms_tags %}
+{% block title %}{{ category.name }} | {{ site_settings.brand_name }}{% endblock %}
+{% block meta_description %}{{ category.description|default:category.name|truncatechars:155 }}{% endblock %}
+{% block content %}<div class="container-wrap"><section class="glass cms-hero" {% background_style category %}>{% include "partials/bg_layer.html" with background=category %}<div class="cms-hero-content"><p class="text-gold">{{ site_settings.brand_name }}</p><h1>{{ category.name }}</h1><p>{{ category.description }}</p></div></section><div class="product-grid section">{% for product in products %}{% include "partials/product_card.html" %}{% empty %}<p>{{ labels.no_products }}</p>{% endfor %}</div></div>{% endblock %}

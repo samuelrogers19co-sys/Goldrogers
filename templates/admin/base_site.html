@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}
+{% block title %}Gold Rogers Admin{% endblock %}
+{% block branding %}<h1 id="site-name"><a href="{% url 'admin:index' %}">Gold Rogers Admin</a></h1>{% endblock %}
+{% block extrastyle %}<style>.module h2,.module caption,.inline-group h2{background:var(--gr-navy-800)}.button.default,input[type=submit].default{background:var(--gr-gold);color:var(--gr-button-text)}.body,html{background:var(--gr-navy-900)}</style>{{ block.super }}{% endblock %}

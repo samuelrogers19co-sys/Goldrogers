@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ labels.your_cart }} | {{ site_settings.brand_name }}{% endblock %}
+{% block content %}
+<div class="container-wrap">
+  <h1>{{ labels.your_cart }}</h1>
+  {% if items %}
+  <div class="checkout-grid">
+    <div class="glass" style="padding:18px">
+      {% for item in items %}
+      <div class="d-flex gap-3 align-items-center border-bottom border-secondary py-3">
+        <div style="flex:1"><strong>{{ item.product.name }}</strong><div class="text-muted">{{ site_settings.currency_symbol }} {{ item.product.price|floatformat:"0" }}</div></div>
+        <form method="post" action="{% url 'cart:update' item.product.id %}" class="d-flex gap-2">{% csrf_token %}<input class="form-control" name="quantity" type="number" min="1" value="{{ item.quantity }}" aria-label="{{ labels.quantity }}" style="width:80px"><button class="btn btn-glass">{{ labels.update }}</button></form>
+        <strong>{{ site_settings.currency_symbol }} {{ item.line_total|floatformat:"0" }}</strong>
+        <form method="post" action="{% url 'cart:remove' item.product.id %}">{% csrf_token %}<button class="btn btn-glass" aria-label="{{ labels.remove }} {{ item.product.name }}">×</button></form>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="order-summary glass"><h2 class="h4">{{ labels.subtotal }}</h2><div class="d-flex justify-content-between"><strong>{{ site_settings.currency_symbol }} {{ subtotal|floatformat:"0" }}</strong></div><p class="text-muted mt-3">{{ labels.delivery_fee_to_confirm }}</p><a class="btn btn-gold w-100" href="{% url 'orders:checkout' %}">{{ labels.request_delivery }}</a></aside>
+  </div>
+  {% else %}
+  <div class="empty-state glass"><h2>{{ labels.empty_cart }}</h2><p>{{ labels.empty_cart_text }}</p><a class="btn btn-gold" href="{% url 'shop:list' %}">{{ labels.shop_gadgets }}</a></div>
+  {% endif %}
+</div>
+{% endblock %}

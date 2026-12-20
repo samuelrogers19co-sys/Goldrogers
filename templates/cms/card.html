@@ -1,0 +1,6 @@
+{% load cms_tags %}
+<article class="cms-card glass hover-{{ card.hover_effect }} size-{{ card.size }}" {% background_style card %}>
+  {% include "partials/bg_layer.html" with background=card %}
+  {% if card.image %}<img class="cms-card-image" src="{{ card.image.file.url }}" {% if card.image.srcset %}srcset="{{ card.image.srcset }}"{% endif %} alt="{{ card.image.alt_text|default:card.title }}" loading="lazy" width="600" height="400">{% endif %}
+  <div class="cms-card-copy">{% if card.badge_text %}<span class="cms-badge">{{ card.badge_text }}</span>{% endif %}{% if card.icon %}<i class="bi {{ card.icon }}" aria-hidden="true"></i>{% endif %}<h3>{{ card.title }}</h3><p>{{ card.text|clean_html }}</p>{% if card.get_link %}<a href="{{ card.get_link }}">{{ card.link_label|default:card.title }}</a>{% endif %}</div>
+</article>
