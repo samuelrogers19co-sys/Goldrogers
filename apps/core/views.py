@@ -48,7 +48,7 @@ def legal(request, slug):
 
 
 def robots(request):
-    return HttpResponse("User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n", content_type="text/plain")
+    return HttpResponse("User-agent: *\nAllow: /\nSitemap: https://goldrogers.pythonanywhere.com/sitemap.xml\n", content_type="text/plain")
 
 
 def not_found_preview(request):

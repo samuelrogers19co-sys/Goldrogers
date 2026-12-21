@@ -48,6 +48,11 @@ urlpatterns = [
     path("cart/", include("apps.cart.urls")),
     path("checkout/", include("apps.orders.urls")),
     path("robots.txt", core_views.robots, name="robots"),
-    path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="django.contrib.sitemaps.views.sitemap"),
+    path(
+    "sitemap.xml",
+    sitemap,
+    {"sitemaps": sitemaps},
+    name="django.contrib.sitemaps.views.sitemap",
+),
     path("404/", core_views.not_found_preview),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
