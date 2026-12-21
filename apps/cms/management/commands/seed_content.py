@@ -60,7 +60,7 @@ class Command(BaseCommand):
                 theme.activate()
 
         pages_data = [
-            ("Home", "home", "Tech that works. Solutions that grow.", "Digital services and quality gadgets, served locally by Gold Rogers.", "landing", 0),
+            ("Home", "home", "Tech that works. Solutions that grow.", "Digital products, physical tech gadgets and services, served locally by Gold Rogers.", "landing", 0),
             ("About", "about", "About Gold Rogers", "Digital solutions and quality technology products for Kakuma.", "standard", 1),
             ("Contact", "contact", "Let's talk", "Reach Gold Rogers in Kakuma, Kenya.", "standard", 2),
             ("FAQ", "faq", "Frequently asked questions", "Answers about ordering, delivery and payment.", "standard", 3),
@@ -80,7 +80,7 @@ class Command(BaseCommand):
             }
             if slug == "home":
                 defaults.update({
-                    "button_one_label": "Shop Gadgets",
+                    "button_one_label": "Shop Products",
                     "button_one_link": "/shop/",
                     "button_two_label": "Get a Free Quote",
                     "button_two_link": "/services/quote/",
@@ -134,8 +134,9 @@ class Command(BaseCommand):
         )):
             self._card(trust, text, "", index, icon="bi-check-circle")
 
-        self._section(home, "categories", "Featured categories", eyebrow="Browse gadgets", columns=4, order=2)
-        self._section(home, "latest_products", "Latest gadgets", eyebrow="Fresh arrivals", columns=4, order=3, product_count=8)
+        self._section(home, "categories", "Featured categories", eyebrow="Browse products", columns=4, order=2)
+        Section.objects.filter(page=home, section_type="latest_products", heading="Latest gadgets").update(heading="Latest products")
+        self._section(home, "latest_products", "Latest products", eyebrow="Fresh arrivals", columns=4, order=3, product_count=8)
         self._section(home, "services", "How we can help", eyebrow="Digital expertise", columns=3, order=4)
         why = self._section(home, "card_grid", "Why choose us", columns=4, order=5)
         for index, (title, text) in enumerate((
@@ -147,17 +148,18 @@ class Command(BaseCommand):
             self._card(why, title, text, index)
         steps = self._section(home, "steps", "How ordering works", columns=4, order=6)
         for index, (title, text) in enumerate((
-            ("Choose", "Find a gadget or service."),
+            ("Choose", "Find a product or service."),
             ("Request", "Add items or send a quote."),
             ("Confirm", "We confirm stock and fee on WhatsApp."),
             ("Pay", "Use Lipa na M-Pesa on delivery or pickup."),
         )):
             self._card(steps, title, text, index, badge_text=str(index + 1))
-        cta = self._section(home, "cta", "Need a gadget or digital solution?", subheading="Talk to Gold Rogers directly on WhatsApp.", order=7)
+        Section.objects.filter(page=home, section_type="cta", heading="Need a gadget or digital solution?").update(heading="Looking for a product or digital solution?")
+        cta = self._section(home, "cta", "Looking for a product or digital solution?", subheading="Talk to Gold Rogers directly on WhatsApp.", order=7)
         self._card(cta, "Chat on WhatsApp", "", 0, link_label="Chat on WhatsApp", link_url="https://wa.me/254708207599?text=Hello%20Gold%20Rogers")
 
     def _seed_static_pages(self, pages):
-        self._section(pages["about"], "text_image", "Gold Rogers", body="Gold Rogers provides practical digital solutions and quality technology products to customers in Kakuma and surrounding areas. We help customers choose the right gadget, confirm stock clearly, and arrange pickup or delivery. We also support businesses with web design, branding and other digital services.", order=1)
+        self._section(pages["about"], "text_image", "Gold Rogers", body="Gold Rogers provides software, datasets, templates, other digital assets and physical technology products to customers in Kakuma and surrounding areas. We help customers choose the right product, confirm availability clearly, and arrange pickup or delivery for physical goods. We also support businesses with web design, branding and other digital services.", order=1)
         self._section(pages["contact"], "contact", "Contact details", order=1)
         self._section(pages["faq"], "faq", "Frequently asked questions", order=1)
         self._section(pages["privacy-policy"], "text_image", "Privacy Policy", body="Gold Rogers collects the contact and order information you submit so we can confirm availability, delivery and payments. We process data under the Kenya Data Protection Act 2019 for service delivery, customer support and fraud prevention. We do not collect or process online payment details. Payment is Lipa na M-Pesa on delivery or pickup after stock and delivery fees are confirmed.", order=1)
@@ -184,7 +186,7 @@ class Command(BaseCommand):
 
     def _seed_faqs(self):
         faqs = [
-            ("How do I order?", "Add gadgets to your cart and submit a delivery request. We confirm stock and the delivery fee on WhatsApp."),
+            ("How do I order?", "Add physical products to your cart and submit a delivery request. We confirm stock and the delivery fee on WhatsApp. Digital products have their own checkout instructions."),
             ("Can I pay online?", "No. Payment is Lipa na M-Pesa on delivery or pickup after confirmation."),
             ("Where can I pick up?", "Pickup is available in Kakuma. Delivery fees are confirmed before payment."),
             ("Are warranties provided?", "Warranty terms are confirmed in writing for each product."),

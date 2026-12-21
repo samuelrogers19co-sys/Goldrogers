@@ -41,6 +41,37 @@ class DigitalListingTests(TestCase):
         response = self.client.get(reverse("shop:category", args=["software-apps"]))
         self.assertContains(response, "Explore software and apps")
 
+    def test_digital_product_card_is_not_labelled_as_a_gadget(self):
+        Product.objects.create(
+            category=self.category,
+            name="Titanic Dataset",
+            slug="titanic-dataset",
+            listing_type="digital_free",
+            price="0",
+            active=True,
+        )
+
+        response = self.client.get(reverse("shop:list"))
+
+        self.assertContains(response, "Titanic Dataset")
+        self.assertContains(response, "Free download")
+        self.assertNotContains(response, "Gadget")
+
+    def test_physical_product_card_is_labelled_as_a_gadget(self):
+        Product.objects.create(
+            category=self.category,
+            name="Sample Phone",
+            slug="sample-phone",
+            listing_type="physical",
+            price="1000",
+            active=True,
+        )
+
+        response = self.client.get(reverse("shop:list"))
+
+        self.assertContains(response, "Sample Phone")
+        self.assertContains(response, "Gadget")
+
     def test_product_admin_exposes_digital_listing_fields(self):
         admin_user = get_user_model().objects.create_superuser(
             username="store-owner",

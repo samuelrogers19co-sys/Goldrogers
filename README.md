@@ -1,6 +1,6 @@
 # Gold Rogers
 
-Production-ready Django website for Gold Rogers, a Kakuma, Kenya digital services and technology gadgets business.
+Production-ready Django website for Gold Rogers, a Kakuma, Kenya business offering digital products and services alongside physical technology gadgets.
 
 ## Local setup — Windows
 

@@ -12,7 +12,7 @@
   <a class="image-wrap" href="{{ product.get_absolute_url }}">
     {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" width="600" height="600">
     {% elif product.image_asset %}<img src="{{ product.image_asset.file.url }}" {% if product.image_asset.srcset %}srcset="{{ product.image_asset.srcset }}"{% endif %} alt="{{ product.image_asset.alt_text|default:product.name }}" loading="lazy" width="600" height="600">
-    {% else %}<div class="product-placeholder" aria-label="{{ product.name }}">{{ labels.gadget }}</div>{% endif %}
+    {% else %}<div class="product-placeholder" aria-label="{{ product.name }}">{% if product.listing_type == "physical" %}{{ labels.gadget }}{% elif product.listing_type == "digital_free" %}{{ labels.free_download }}{% elif product.is_digital %}{{ labels.digital_product }}{% elif product.listing_type == "linked_download" %}{{ labels.linked_download }}{% else %}{{ labels.partner_link }}{% endif %}</div>{% endif %}
   </a>
   <div class="product-info">
     <a href="{{ product.get_absolute_url }}" class="product-name">{{ product.name }}</a>
